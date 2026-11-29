@@ -2,38 +2,96 @@
 {% block title %}Mahsulotlar{% endblock %}
 
 {% block content %}
-<p><a href="{% url 'qur_category_list' tenant.category.slug tenant.id %}">&larr; Kategoriyalarga qaytish</a></p>
-<h1>📦 {% if category %}{{ category.name }}{% else %}Kategoriyasiz mahsulotlar{% endif %}</h1>
+<style>
+    .back-link { color: #2563eb; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .back-link:hover { color: #1d4ed8; }
+    .page-title { font-size: 26px; font-weight: 800; color: #0f172a; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 1px solid #e2e8f0; background: white; }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; }
+    th { background: #f8fafc; padding: 12px 14px; text-align: left; font-weight: 700; font-size: 12px; color: #64748b; border-bottom: 1px solid #e2e8f0; }
+    td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    tr:hover td { background: #f8fafc; }
+    tr.low-stock td { background: #fef2f2; }
+    tr:last-child td { border-bottom: none; }
+    .empty { background: white; border: 1px dashed #cbd5e1; padding: 40px; text-align: center; color: #64748b; border-radius: 12px; }
+    .action-link { color: #2563eb; font-weight: 600; font-size: 13px; text-decoration: none; }
+    .action-link:hover { color: #1d4ed8; }
+    .action-link.danger { color: #dc2626; }
+    .action-link.danger:hover { color: #991b1b; }
+    .alert-banner { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px 14px; margin-bottom: 20px; color: #d97706; font-size: 14px; font-weight: 600; }
+    @media screen and (max-width: 1100px) {
+        .page-title { font-size: 22px; }
+        th { padding: 10px 12px; font-size: 11px; }
+        td { padding: 10px 12px; font-size: 12px; }
+    }
+    @media screen and (max-width: 768px) {
+        .page-title { font-size: 20px; }
+        table { min-width: 600px; font-size: 11px; }
+        th { padding: 8px 10px; font-size: 10px; }
+        td { padding: 8px 10px; }
+    }
+    @media screen and (max-width: 400px) {
+        .page-title { font-size: 18px; }
+        table { min-width: 500px; font-size: 10px; }
+    }
+</style>
+
+<a href="{% url 'qur_category_list' tenant.category.slug tenant.id %}" class="back-link">
+    <i class="bi bi-arrow-left"></i> Kategoriyalarga qaytish
+</a>
+
+<h1 class="page-title">
+    <i class="bi bi-box-seam"></i> 📦 {% if category %}{{ category.name }}{% else %}Kategoriyasiz mahsulotlar{% endif %}
+</h1>
 
 {% if archived %}
-<p style="color:#d97706; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:10px 14px;">
-    ⚠ Bu mahsulot avval sotilgan, shuning uchun butunlay o'chirilmadi — nofaol qilib yashirildi.
-</p>
+<div class="alert-banner">
+    <i class="bi bi-exclamation-triangle-fill"></i> Bu mahsulot avval sotilgan, shuning uchun butunlay o'chirilmadi — nofaol qilib yashirildi.
+</div>
 {% endif %}
 
-<a class="button" href="{% url 'qur_product_create' tenant.category.slug tenant.id category_id %}">+ Yangi mahsulot</a>
+<a class="button" href="{% url 'qur_product_create' tenant.category.slug tenant.id category_id %}" style="margin-bottom: 16px;">
+    <i class="bi bi-plus-lg"></i> + Yangi mahsulot
+</a>
 
 {% if products %}
-<table>
-    <tr><th>Nomi</th><th>Narxi</th><th>Chegirma</th><th>Birlik</th><th>Qoldiq</th><th></th></tr>
-    {% for p in products %}
-    <tr style="{% if p.is_low_stock %}background:#fef2f2;{% endif %}">
-        <td>{{ p.name }}</td>
-        <td>{{ p.price }}</td>
-        <td>{{ p.discount_price|default:"-" }}</td>
-        <td>{{ p.get_unit_display }}</td>
-        <td>
-            {{ p.quantity }}
-            {% if p.is_low_stock %}<span style="color:#dc2626; font-size:12px;">(kam qoldi!)</span>{% endif %}
-        </td>
-        <td>
-            <a href="{% url 'qur_product_edit' tenant.category.slug tenant.id category_id p.pk %}">Tahrirlash</a> |
-            <a href="{% url 'qur_product_delete' tenant.category.slug tenant.id category_id p.pk %}" style="color:#dc2626;">Ochirish</a>
-        </td>
-    </tr>
-    {% endfor %}
-</table>
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Nomi</th>
+                <th>Narxi</th>
+                <th>Chegirma</th>
+                <th>Birlik</th>
+                <th>Qoldiq</th>
+                <th style="text-align: center;">Amallar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr {% if p.is_low_stock %}class="low-stock"{% endif %}>
+                <td><strong>{{ p.name }}</strong></td>
+                <td>{{ p.price }} so'm</td>
+                <td>{{ p.discount_price|default:"-" }}</td>
+                <td>{{ p.get_unit_display }}</td>
+                <td>
+                    {{ p.quantity }}
+                    {% if p.is_low_stock %}<span style="color: #dc2626; font-weight: 600; font-size: 12px;">⚠ kam!</span>{% endif %}
+                </td>
+                <td style="text-align: center;">
+                    <a href="{% url 'qur_product_edit' tenant.category.slug tenant.id category_id p.pk %}" class="action-link">Tahrirlash</a>
+                    <span style="color: #cbd5e1;">|</span>
+                    <a href="{% url 'qur_product_delete' tenant.category.slug tenant.id category_id p.pk %}" class="action-link danger">Ochirish</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% else %}
-<p class="empty">Hozircha mahsulot yoq.</p>
+<div class="empty">
+    <i class="bi bi-inbox" style="font-size: 36px; color: #94a3b8; display: block; margin-bottom: 12px;"></i>
+    <p>Hozircha mahsulot yoq</p>
+</div>
 {% endif %}
 {% endblock %}

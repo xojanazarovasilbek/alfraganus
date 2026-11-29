@@ -2,25 +2,77 @@
 {% block title %}Guruhlar{% endblock %}
 
 {% block content %}
-<p><a href="{% url 'tenant_dashboard' tenant.category.slug tenant.id %}">&larr; Dashboardga qaytish</a></p>
-<h1>📗 Guruhlar (sinflar)</h1>
+<style>
+    .back-link { color: #2563eb; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .back-link:hover { color: #1d4ed8; }
+    .page-title { font-size: 26px; font-weight: 800; color: #0f172a; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 1px solid #e2e8f0; background: white; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th { background: #f8fafc; padding: 12px 14px; text-align: left; font-weight: 700; font-size: 12px; color: #64748b; border-bottom: 1px solid #e2e8f0; }
+    td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    tr:hover td { background: #f8fafc; }
+    tr:last-child td { border-bottom: none; }
+    .empty { background: white; border: 1px dashed #cbd5e1; padding: 40px; text-align: center; color: #64748b; border-radius: 12px; }
+    .action-link { color: #2563eb; font-weight: 600; font-size: 13px; text-decoration: none; }
+    .action-link:hover { color: #1d4ed8; }
+    @media screen and (max-width: 1100px) {
+        .page-title { font-size: 22px; }
+        th { padding: 10px 12px; font-size: 11px; }
+        td { padding: 10px 12px; font-size: 12px; }
+    }
+    @media screen and (max-width: 768px) {
+        .page-title { font-size: 20px; }
+        table { min-width: 500px; font-size: 11px; }
+        th { padding: 8px 10px; font-size: 10px; }
+        td { padding: 8px 10px; }
+    }
+    @media screen and (max-width: 400px) {
+        .page-title { font-size: 18px; }
+        table { min-width: 400px; font-size: 10px; }
+    }
+</style>
 
-<a class="button" href="{% url 'bogcha_group_create' tenant.category.slug tenant.id %}">+ Yangi guruh</a>
+<a href="{% url 'tenant_dashboard' tenant.category.slug tenant.id %}" class="back-link">
+    <i class="bi bi-arrow-left"></i> Dashboardga qaytish
+</a>
+
+<h1 class="page-title">
+    <i class="bi bi-journal-bookmark-fill"></i> 📗 Guruhlar (sinflar)
+</h1>
+
+<a class="button" href="{% url 'bogcha_group_create' tenant.category.slug tenant.id %}" style="margin-bottom: 16px;">
+    <i class="bi bi-plus-lg"></i> + Yangi guruh
+</a>
 
 {% if groups %}
-<table>
-    <tr><th>Nomi</th><th>Tarbiyachi</th><th>Yosh oraligi</th><th>Bolalar</th><th></th></tr>
-    {% for g in groups %}
-    <tr>
-        <td>{{ g.name }}</td>
-        <td>{{ g.tarbiyachi.full_name|default:"-" }}</td>
-        <td>{{ g.min_age }} - {{ g.max_age }} yosh</td>
-        <td>{{ g.children.count }}</td>
-        <td><a href="{% url 'bogcha_group_detail' tenant.category.slug tenant.id g.pk %}">Korish</a></td>
-    </tr>
-    {% endfor %}
-</table>
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Nomi</th>
+                <th>Tarbiyachi</th>
+                <th>Yosh oraligi</th>
+                <th>Bolalar</th>
+                <th style="text-align: center;">Amallar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for g in groups %}
+            <tr>
+                <td><strong>{{ g.name }}</strong></td>
+                <td>{{ g.tarbiyachi.full_name|default:"-" }}</td>
+                <td>{{ g.min_age }} - {{ g.max_age }} yosh</td>
+                <td><span style="background: #eff6ff; color: #2563eb; padding: 4px 10px; border-radius: 6px; font-weight: 600;">{{ g.children.count }}</span></td>
+                <td style="text-align: center;"><a href="{% url 'bogcha_group_detail' tenant.category.slug tenant.id g.pk %}" class="action-link">Korish</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% else %}
-<p class="empty">Hozircha guruh yoq.</p>
+<div class="empty">
+    <i class="bi bi-inbox" style="font-size: 36px; color: #94a3b8; display: block; margin-bottom: 12px;"></i>
+    <p>Hozircha guruh yoq</p>
+</div>
 {% endif %}
 {% endblock %}

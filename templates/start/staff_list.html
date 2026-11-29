@@ -2,24 +2,75 @@
 {% block title %}Foydalanuvchilar{% endblock %}
 
 {% block content %}
-<p><a href="{% url 'tenant_dashboard' tenant.category.slug tenant.id %}">&larr; Dashboardga qaytish</a></p>
-<h1>👤 Foydalanuvchilar (xodimlar)</h1>
+<style>
+    .back-link { color: #2563eb; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .back-link:hover { color: #1d4ed8; }
+    .page-title { font-size: 26px; font-weight: 800; color: #0f172a; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 1px solid #e2e8f0; background: white; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th { background: #f8fafc; padding: 12px 14px; text-align: left; font-weight: 700; font-size: 12px; color: #64748b; border-bottom: 1px solid #e2e8f0; }
+    td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    tr:hover td { background: #f8fafc; }
+    tr:last-child td { border-bottom: none; }
+    .empty { background: white; border: 1px dashed #cbd5e1; padding: 40px; text-align: center; color: #64748b; border-radius: 12px; }
+    .action-link { color: #2563eb; font-weight: 600; font-size: 13px; text-decoration: none; }
+    .action-link:hover { color: #1d4ed8; }
+    @media screen and (max-width: 1100px) {
+        .page-title { font-size: 22px; }
+        th { padding: 10px 12px; font-size: 11px; }
+        td { padding: 10px 12px; font-size: 12px; }
+    }
+    @media screen and (max-width: 768px) {
+        .page-title { font-size: 20px; }
+        table { min-width: 500px; font-size: 11px; }
+        th { padding: 8px 10px; font-size: 10px; }
+        td { padding: 8px 10px; }
+    }
+    @media screen and (max-width: 400px) {
+        .page-title { font-size: 18px; }
+        table { min-width: 400px; font-size: 10px; }
+    }
+</style>
 
-<a class="button" href="{% url 'staff_create' tenant.category.slug tenant.id %}">+ Yangi xodim</a>
+<a href="{% url 'tenant_dashboard' tenant.category.slug tenant.id %}" class="back-link">
+    <i class="bi bi-arrow-left"></i> Dashboardga qaytish
+</a>
+
+<h1 class="page-title">
+    <i class="bi bi-people-fill"></i> 👤 Foydalanuvchilar (xodimlar)
+</h1>
+
+<a class="button" href="{% url 'staff_create' tenant.category.slug tenant.id %}" style="margin-bottom: 16px;">
+    <i class="bi bi-plus-lg"></i> + Yangi xodim
+</a>
 
 {% if staff %}
-<table>
-    <tr><th>Login</th><th>Rol</th><th>Faol</th><th></th></tr>
-    {% for s in staff %}
-    <tr>
-        <td>{{ s.username }}</td>
-        <td>{{ s.get_role_display }}</td>
-        <td>{% if s.is_active %}Ha{% else %}Yoq{% endif %}</td>
-        <td><a href="{% url 'staff_edit' tenant.category.slug tenant.id s.pk %}">Tahrirlash</a></td>
-    </tr>
-    {% endfor %}
-</table>
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Login</th>
+                <th>Rol</th>
+                <th>Faol</th>
+                <th style="text-align: center;">Amallar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in staff %}
+            <tr>
+                <td><strong>{{ s.username }}</strong></td>
+                <td>{{ s.get_role_display }}</td>
+                <td>{% if s.is_active %}<span style="color: #16a34a; font-weight: 600;">Ha</span>{% else %}<span style="color: #dc2626; font-weight: 600;">Yoq</span>{% endif %}</td>
+                <td style="text-align: center;"><a href="{% url 'staff_edit' tenant.category.slug tenant.id s.pk %}" class="action-link">Tahrirlash</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% else %}
-<p class="empty">Hozircha xodim yoq.</p>
+<div class="empty">
+    <i class="bi bi-inbox" style="font-size: 36px; color: #94a3b8; display: block; margin-bottom: 12px;"></i>
+    <p>Hozircha xodim yoq</p>
+</div>
 {% endif %}
 {% endblock %}

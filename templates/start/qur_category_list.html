@@ -2,26 +2,62 @@
 {% block title %}Mahsulot kategoriyalari{% endblock %}
 
 {% block content %}
-<p><a href="{% url 'tenant_dashboard' tenant.category.slug tenant.id %}">&larr; Dashboardga qaytish</a></p>
-<h1>📦 Mahsulot kategoriyalari</h1>
+<style>
+    .back-link { color: #2563eb; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .back-link:hover { color: #1d4ed8; }
+    .page-title { font-size: 26px; font-weight: 800; color: #0f172a; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .category-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 20px; }
+    .category-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; text-decoration: none; color: inherit; transition: all 0.2s ease; display: flex; justify-content: space-between; align-items: center; }
+    .category-card:hover { border-color: #2563eb; background: #f0f9ff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1); }
+    .category-name { font-weight: 700; color: #0f172a; font-size: 16px; }
+    .category-count { color: #64748b; font-size: 14px; font-weight: 600; }
+    .uncategorized-card { border: 1px dashed #cbd5e1; }
+    .uncategorized-card:hover { border-color: #2563eb; background: #f0f9ff; }
+    .empty { background: white; border: 1px dashed #cbd5e1; padding: 40px; text-align: center; color: #64748b; border-radius: 12px; }
+    @media screen and (max-width: 1100px) {
+        .page-title { font-size: 22px; }
+        .category-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    }
+    @media screen and (max-width: 768px) {
+        .page-title { font-size: 20px; }
+        .category-grid { grid-template-columns: 1fr; }
+        .category-card { flex-direction: row; }
+    }
+    @media screen and (max-width: 400px) {
+        .page-title { font-size: 18px; }
+        .category-name { font-size: 14px; }
+        .category-count { font-size: 12px; }
+    }
+</style>
 
-<a class="button" href="{% url 'qur_category_create' tenant.category.slug tenant.id %}">+ Yangi kategoriya</a>
-
-{% for c in categories %}
-<a href="{% url 'qur_product_list' tenant.category.slug tenant.id c.id %}" style="text-decoration:none; color:inherit;">
-    <div style="border:1px solid #ddd; border-radius:8px; padding:14px; margin-top:12px; display:flex; justify-content:space-between;">
-        <strong>{{ c.name }}</strong>
-        <span style="color:#777;">{{ c.count }} ta mahsulot &rarr;</span>
-    </div>
+<a href="{% url 'tenant_dashboard' tenant.category.slug tenant.id %}" class="back-link">
+    <i class="bi bi-arrow-left"></i> Dashboardga qaytish
 </a>
-{% empty %}
-<p class="empty">Hozircha kategoriya yoq.</p>
-{% endfor %}
 
-<a href="{% url 'qur_product_list' tenant.category.slug tenant.id 0 %}" style="text-decoration:none; color:inherit;">
-    <div style="border:1px dashed #ccc; border-radius:8px; padding:14px; margin-top:12px; display:flex; justify-content:space-between;">
-        <strong>Kategoriyasiz mahsulotlar</strong>
-        <span style="color:#777;">{{ uncategorized_count }} ta &rarr;</span>
+<h1 class="page-title">
+    <i class="bi bi-box-seam"></i> 📦 Mahsulot kategoriyalari
+</h1>
+
+<a class="button" href="{% url 'qur_category_create' tenant.category.slug tenant.id %}" style="margin-bottom: 16px;">
+    <i class="bi bi-plus-lg"></i> + Yangi kategoriya
+</a>
+
+<div class="category-grid">
+    {% for c in categories %}
+    <a href="{% url 'qur_product_list' tenant.category.slug tenant.id c.id %}" class="category-card">
+        <span class="category-name">{{ c.name }}</span>
+        <span class="category-count">{{ c.count }} <i class="bi bi-chevron-right"></i></span>
+    </a>
+    {% empty %}
+    <div class="empty">
+        <i class="bi bi-inbox" style="font-size: 36px; color: #94a3b8; display: block; margin-bottom: 12px;"></i>
+        <p>Hozircha kategoriya yoq</p>
     </div>
+    {% endfor %}
+</div>
+
+<a href="{% url 'qur_product_list' tenant.category.slug tenant.id 0 %}" class="category-card uncategorized-card" style="margin-top: 16px;">
+    <span class="category-name">Kategoriyasiz mahsulotlar</span>
+    <span class="category-count">{{ uncategorized_count }} <i class="bi bi-chevron-right"></i></span>
 </a>
 {% endblock %}
