@@ -2,48 +2,398 @@
 {% block title %}Tolovlar{% endblock %}
 
 {% block content %}
-<p><a href="{% url 'tenant_dashboard' tenant.category.slug tenant.id %}">&larr; Dashboardga qaytish</a></p>
-<h1>💰 To'lovlar</h1>
+<style>
+    .back-link {
+        color: #2563eb;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 12px;
+        transition: color 0.2s ease;
+    }
 
-<div style="display:flex; gap:10px; flex-wrap:wrap;">
-    <a class="button" style="background:#16a34a;" href="{% url 'payment_create' tenant.category.slug tenant.id %}">+ Yangi to'lov</a>
-    <a class="button" href="{% url 'payment_report' tenant.category.slug tenant.id %}">📑 Oylik hisobot</a>
+    .back-link:hover {
+        color: #1d4ed8;
+    }
+
+    .page-title {
+        font-size: 26px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s ease;
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+    .button:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+    }
+
+    .info-banner {
+        background: #f0f9ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        color: #334155;
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+    }
+
+    .table-container {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    table th {
+        background: #f8fafc;
+        padding: 14px 16px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+    }
+
+    table td {
+        padding: 14px 16px;
+        color: #334155;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    table tr:hover td {
+        background: #f8fafc;
+    }
+
+    table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .student-name {
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .badge-paid {
+        display: inline-block;
+        background: #d1fae5;
+        color: #065f46;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .badge-overdue {
+        display: inline-block;
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .badge-pending {
+        display: inline-block;
+        background: #fef3c7;
+        color: #92400e;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .btn-small {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+    .btn-small:hover {
+        background: #1d4ed8;
+    }
+
+    .btn-small-delete {
+        background: #dc2626;
+        color: #ffffff;
+    }
+
+    .btn-small-delete:hover {
+        background: #b91c1c;
+    }
+
+    .empty-state {
+        background: #ffffff;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 40px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        color: #94a3b8;
+        margin-bottom: 12px;
+    }
+
+    /* ===== MOBILE RESPONSIVE ===== */
+    @media screen and (max-width: 1100px) {
+        .page-title {
+            font-size: 22px;
+            gap: 8px;
+        }
+
+        table th,
+        table td {
+            padding: 12px 14px;
+            font-size: 13px;
+        }
+
+        .table-container {
+            border-radius: 12px;
+        }
+    }
+
+    @media screen and (max-width: 768px) {
+        .back-link {
+            font-size: 13px;
+        }
+
+        .page-title {
+            font-size: 20px;
+        }
+
+        .btn-group {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .button {
+            width: 100%;
+            justify-content: center;
+            padding: 11px 16px;
+            font-size: 13px;
+        }
+
+        .info-banner {
+            padding: 12px 14px;
+            font-size: 13px;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .table-container {
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        table {
+            min-width: 600px;
+            font-size: 12px;
+        }
+
+        table th {
+            padding: 10px 12px;
+            font-size: 11px;
+            background: #f8fafc;
+        }
+
+        table td {
+            padding: 12px;
+            font-size: 12px;
+        }
+
+        .student-name {
+            font-weight: 600;
+        }
+
+        .badge-paid,
+        .badge-overdue,
+        .badge-pending {
+            font-size: 11px;
+            padding: 3px 8px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .btn-small {
+            width: 100%;
+            justify-content: center;
+            padding: 8px 10px;
+            font-size: 11px;
+        }
+
+        .empty-state {
+            padding: 30px;
+        }
+    }
+
+    @media screen and (max-width: 400px) {
+        .page-title {
+            font-size: 18px;
+        }
+
+        table {
+            min-width: 500px;
+        }
+
+        table th,
+        table td {
+            padding: 10px 8px;
+            font-size: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 8px;
+            font-size: 10px;
+        }
+    }
+</style>
+
+<a href="{% url 'tenant_dashboard' tenant.category.slug tenant.id %}" class="back-link">
+    <i class="bi bi-arrow-left"></i> Dashboardga qaytish
+</a>
+
+<h1 class="page-title">
+    <i class="bi bi-cash-coin"></i> 💰 To'lovlar
+</h1>
+
+<div class="btn-group">
+    <a class="button" href="{% url 'payment_create' tenant.category.slug tenant.id %}">
+        <i class="bi bi-plus-lg"></i> + Yangi to'lov
+    </a>
+    <a class="button" href="{% url 'payment_report' tenant.category.slug tenant.id %}" style="background: #64748b;">
+        <i class="bi bi-file-earmark-text"></i> 📑 Oylik hisobot
+    </a>
 </div>
 
-<p class="empty" style="margin-top:10px;">Har bir o'quvchining faqat eng oxirgi to'lovi ko'rsatilgan. To'liq tarix uchun ismini bosing.</p>
+<div class="info-banner">
+    <i class="bi bi-info-circle-fill"></i>
+    <span>Har bir o'quvchining faqat eng oxirgi to'lovi ko'rsatilgan. To'liq tarix uchun ismini bosing.</span>
+</div>
 
 {% if payments %}
-<table style="margin-top:14px;">
-    <tr><th>O'quvchi</th><th>Oy</th><th>Muddat</th><th>Summa</th><th>Tolov turi</th><th>Holati</th><th></th></tr>
-    {% for p in payments %}
-    <tr>
-        <td><a href="{% url 'tenant_student_detail' tenant.category.slug tenant.id p.student.id %}">{{ p.student.full_name }}</a></td>
-        <td>{{ p.month|date:"Y-m" }}</td>
-        <td>{{ p.due_date|date:"d.m.Y" }}</td>
-        <td>{{ p.amount|default:"-" }}</td>
-        <td>{{ p.get_payment_type_display }}</td>
-        <td>
-            {% if p.is_paid %}
-                <span style="color:#16a34a;">✅ Tolangan</span>
-            {% elif p.is_overdue %}
-                <span style="color:#dc2626;">⛔ Kechikkan</span>
-            {% else %}
-                <span style="color:#d97706;">⏳ Kutilmoqda</span>
-            {% endif %}
-        </td>
-        <td>
-            <form method="post" action="{% url 'payment_mark_paid' tenant.category.slug tenant.id p.pk %}" style="display:inline;">
-                {% csrf_token %}
-                <button type="submit" style="padding:4px 10px; font-size:12px; {% if p.is_paid %}background:#6b7280;{% else %}background:#16a34a;{% endif %}">
-                    {% if p.is_paid %}Bekor qilish{% else %}To'landi{% endif %}
-                </button>
-            </form>
-            <a href="{% url 'payment_delete' tenant.category.slug tenant.id p.pk %}" style="font-size:12px; margin-left:6px; color:#dc2626;">Ochirish</a>
-        </td>
-    </tr>
-    {% endfor %}
-</table>
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>O'quvchi</th>
+                <th>Oy</th>
+                <th>Muddat</th>
+                <th>Summa</th>
+                <th>Tolov turi</th>
+                <th>Holati</th>
+                <th style="text-align: center;">Amallar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in payments %}
+            <tr>
+                <td>
+                    <a href="{% url 'tenant_student_detail' tenant.category.slug tenant.id p.student.id %}" class="student-name">
+                        {{ p.student.full_name }}
+                    </a>
+                </td>
+                <td>{{ p.month|date:"Y-m" }}</td>
+                <td>{{ p.due_date|date:"d.m.Y" }}</td>
+                <td>{{ p.amount|default:"-" }}</td>
+                <td>{{ p.get_payment_type_display }}</td>
+                <td>
+                    {% if p.is_paid %}
+                        <span class="badge-paid"><i class="bi bi-check-circle-fill"></i> Tolangan</span>
+                    {% elif p.is_overdue %}
+                        <span class="badge-overdue"><i class="bi bi-exclamation-circle-fill"></i> Kechikkan</span>
+                    {% else %}
+                        <span class="badge-pending"><i class="bi bi-clock-fill"></i> Kutilmoqda</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <form method="post" action="{% url 'payment_mark_paid' tenant.category.slug tenant.id p.pk %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-small" style="{% if p.is_paid %}background:#94a3b8;{% endif %}">
+                                {% if p.is_paid %}<i class="bi bi-x-circle-fill"></i> Bekor{% else %}<i class="bi bi-check-lg"></i> To'landi{% endif %}
+                            </button>
+                        </form>
+                        <a href="{% url 'payment_delete' tenant.category.slug tenant.id p.pk %}" class="btn-small btn-small-delete">
+                            <i class="bi bi-trash3-fill"></i> O'chirish
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% else %}
-<p class="empty">Hozircha tolov yozuvi yoq.</p>
+<div class="empty-state">
+    <i class="bi bi-inbox"></i>
+    <h3 style="margin-top: 10px; color: #64748b;">Hozircha tolov yozuvi yoq</h3>
+    <p style="margin-top: 8px; font-size: 13px;">Yuqoridagi "Yangi to'lov" tugmasidan boshlang</p>
+</div>
 {% endif %}
 {% endblock %}

@@ -2,56 +2,196 @@
 {% block title %}{% if child %}Bolani tahrirlash{% else %}Yangi bola{% endif %}{% endblock %}
 
 {% block content %}
-<h1>{% if child %}Bolani tahrirlash{% else %}Yangi bola qoshish{% endif %}</h1>
+<style>
+    .form-container {
+        max-width: 600px;
+        margin: 0 auto;
+    }
 
-<form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    <label>Ism-familiya
-        <input type="text" name="full_name" value="{{ child.full_name|default:'' }}" required>
-    </label>
-    <label>Rasmi
-        <input type="file" name="photo" accept="image/*">
-    </label>
-    <label>Guvohnoma / ID / pasport raqami
-        <input type="text" name="id_document" value="{{ child.id_document|default:'' }}">
-    </label>
-    <label>Tugilgan sanasi
-        <input type="date" name="birth_date" value="{{ child.birth_date|date:'Y-m-d'|default:'' }}" required>
-    </label>
-    <label>Guruh (bosh qoldirilsa, yoshiga qarab avtomatik tanlanadi)
-        <select name="group">
-            <option value="">-- avtomatik --</option>
-            {% for g in groups %}
-            <option value="{{ g.id }}" {% if child and child.group_id == g.id %}selected{% endif %}>{{ g.name }}</option>
-            {% endfor %}
-        </select>
-    </label>
+    .back-link {
+        color: #2563eb;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 12px;
+        transition: color 0.2s ease;
+    }
 
-    <label style="margin-top:14px;">Ota ismi
-        <input type="text" name="father_name" value="{{ child.father_name|default:'' }}">
-    </label>
-    <label>Otaning ID/pasport raqami
-        <input type="text" name="father_id" value="{{ child.father_id|default:'' }}">
-    </label>
-    <label>Ona ismi
-        <input type="text" name="mother_name" value="{{ child.mother_name|default:'' }}">
-    </label>
-    <label>Onaning ID/pasport raqami
-        <input type="text" name="mother_id" value="{{ child.mother_id|default:'' }}">
-    </label>
-    <label>Aloqa telefoni
-        <input type="text" name="phone" value="{{ child.phone|default:'' }}">
-    </label>
+    .back-link:hover {
+        color: #1d4ed8;
+    }
 
-    <label style="margin-top:14px;">Sog'lig'i (allergiya, surunkali kasallik va h.k.)
-        <textarea name="health_condition" rows="3">{{ child.health_condition|default:'' }}</textarea>
-    </label>
-    <label>Izoh
-        <textarea name="note" rows="2">{{ child.note|default:'' }}</textarea>
-    </label>
+    .page-title {
+        font-size: 26px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
 
-    <button type="submit" style="margin-top:16px;">Saqlash</button>
-</form>
+    .form-section {
+        margin-bottom: 24px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e2e8f0;
+    }
 
-<p style="margin-top:16px;"><a href="{% url 'child_list' tenant.category.slug tenant.id %}">&larr; Royxatga qaytish</a></p>
+    .form-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .form-section-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 16px;
+        padding-top: 4px;
+    }
+
+    @media screen and (max-width: 1100px) {
+        .page-title {
+            font-size: 22px;
+            gap: 8px;
+        }
+
+        .form-container {
+            padding: 0 10px;
+        }
+    }
+
+    @media screen and (max-width: 768px) {
+        .back-link {
+            font-size: 13px;
+        }
+
+        .page-title {
+            font-size: 20px;
+        }
+
+        .form-section {
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+        }
+
+        .form-section-title {
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+    }
+
+    @media screen and (max-width: 400px) {
+        .page-title {
+            font-size: 18px;
+        }
+
+        .form-section {
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+        }
+    }
+</style>
+
+<div class="form-container">
+    <a href="{% url 'child_list' tenant.category.slug tenant.id %}" class="back-link">
+        <i class="bi bi-arrow-left"></i> Royxatga qaytish
+    </a>
+
+    <h1 class="page-title">
+        <i class="bi bi-emoji-smile-fill"></i>
+        {% if child %}Bolani tahrirlash{% else %}Yangi bola qoshish{% endif %}
+    </h1>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="form-section">
+            <div class="form-section-title">Asosiy ma'lumotlar</div>
+
+            <label>
+                Ism-familiya <span style="color: #dc2626;">*</span>
+                <input type="text" name="full_name" value="{{ child.full_name|default:'' }}" required>
+            </label>
+
+            <label>
+                Rasmi
+                <input type="file" name="photo" accept="image/*">
+            </label>
+
+            <label>
+                Guvohnoma / ID / pasport raqami
+                <input type="text" name="id_document" value="{{ child.id_document|default:'' }}">
+            </label>
+
+            <label>
+                Tugilgan sanasi <span style="color: #dc2626;">*</span>
+                <input type="date" name="birth_date" value="{{ child.birth_date|date:'Y-m-d'|default:'' }}" required>
+            </label>
+
+            <label>
+                Guruh (bosh qoldirilsa, yoshiga qarab avtomatik tanlanadi)
+                <select name="group">
+                    <option value="">-- avtomatik --</option>
+                    {% for g in groups %}
+                    <option value="{{ g.id }}" {% if child and child.group_id == g.id %}selected{% endif %}>{{ g.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section-title">Ota-onaning ma'lumotlari</div>
+
+            <label>
+                Ota ismi
+                <input type="text" name="father_name" value="{{ child.father_name|default:'' }}">
+            </label>
+
+            <label>
+                Otaning ID/pasport raqami
+                <input type="text" name="father_id" value="{{ child.father_id|default:'' }}">
+            </label>
+
+            <label>
+                Ona ismi
+                <input type="text" name="mother_name" value="{{ child.mother_name|default:'' }}">
+            </label>
+
+            <label>
+                Onaning ID/pasport raqami
+                <input type="text" name="mother_id" value="{{ child.mother_id|default:'' }}">
+            </label>
+
+            <label>
+                Aloqa telefoni
+                <input type="text" name="phone" value="{{ child.phone|default:'' }}">
+            </label>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section-title">Qo'shimcha ma'lumotlar</div>
+
+            <label>
+                Sog'lig'i (allergiya, surunkali kasallik va h.k.)
+                <textarea name="health_condition" rows="3">{{ child.health_condition|default:'' }}</textarea>
+            </label>
+
+            <label>
+                Izoh
+                <textarea name="note" rows="2">{{ child.note|default:'' }}</textarea>
+            </label>
+        </div>
+
+        <button type="submit" style="margin-top: 20px;">
+            <i class="bi bi-check-lg"></i> Saqlash
+        </button>
+    </form>
+</div>
 {% endblock %}
