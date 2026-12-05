@@ -1,0 +1,29 @@
+workflows:
+  ios-app-store:
+    name: SmartBiz iOS
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      flutter: 3.47.4
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: uz.org.smartbiz
+    scripts:
+      - name: Install Flutter dependencies
+        script: |
+          cd "$CM_BUILD_DIR/mobile"
+          flutter pub get
+      - name: Configure iOS signing
+        script: |
+          cd "$CM_BUILD_DIR/mobile/ios"
+          xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          cd "$CM_BUILD_DIR/mobile"
+          flutter build ipa --release \
+            --build-number="$BUILD_NUMBER" \
+            --export-options-plist="$HOME/export_options.plist"
+    artifacts:
+      - mobile/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
