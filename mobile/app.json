@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "SmartBiz",
+    "slug": "smartbiz",
+    "owner": null,
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#2563eb"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "uz.org.smartbiz",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "uz.org.smartbiz",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#2563eb"
+      }
+    },
+    "plugins": [
+      "expo-status-bar"
+    ]
+  }
+}
