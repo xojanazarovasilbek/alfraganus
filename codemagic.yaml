@@ -27,3 +27,31 @@ workflows:
     artifacts:
       - mobile/build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
+
+  ios-unsigned:
+    name: SmartBiz iOS (unsigned)
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      flutter: 3.47.4
+      xcode: latest
+    scripts:
+      - name: Install Flutter dependencies
+        script: |
+          cd "$CM_BUILD_DIR/mobile"
+          flutter pub get
+      - name: Build unsigned iOS app
+        script: |
+          cd "$CM_BUILD_DIR/mobile"
+          flutter build ios --release --no-codesign --build-number="$BUILD_NUMBER"
+      - name: Package unsigned IPA
+        script: |
+          set -eu
+          cd "$CM_BUILD_DIR/mobile/build/ios"
+          mkdir -p unsigned/Payload
+          ditto iphoneos/Runner.app unsigned/Payload/Runner.app
+          cd unsigned
+          ditto -c -k --keepParent Payload SmartBiz-unsigned.ipa
+    artifacts:
+      - mobile/build/ios/unsigned/SmartBiz-unsigned.ipa
+      - /tmp/xcodebuild_logs/*.log
